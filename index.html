@@ -220,7 +220,7 @@ function readInputs(){
 function status(msg, cls=''){ const s=$('status'); s.textContent = msg; s.className = 'status ' + cls; }
 function toast(msg){ const t=$('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
 
-const DEFAULT_URL = '';
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbyYCbkrQS4VtC5FraMsHQW9DruzDYLbdknziURdcLzvajWW76JnpdvQlZUaL0_yc38r/exec';
 function cfg(){ return { url: LS.get('etAdsCalc.url','') || DEFAULT_URL, pin: LS.get('etAdsCalc.pin','') }; }
 
 async function api(params){
