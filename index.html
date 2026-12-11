@@ -220,13 +220,13 @@ function readInputs(){
 function status(msg, cls=''){ const s=$('status'); s.textContent = msg; s.className = 'status ' + cls; }
 function toast(msg){ const t=$('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
 
-const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbwVpvFWybQMM6B1XRx9wwRIta53bpw9enFpTF1I1S0q0cw2qWIhDOajg_CkFthcL5Ri/exec';
-function cfg(){ return { url: LS.get('etAdsCalc.url','') || DEFAULT_URL, pin: LS.get('etAdsCalc.pin','') || LS.get('adsCalc.pin','') }; }
+const DEFAULT_URL = '';
+function cfg(){ return { url: LS.get('etAdsCalc.url','') || DEFAULT_URL, pin: LS.get('etAdsCalc.pin','') }; }
 
 async function api(params){
   const {url, pin} = cfg();
   if(!pin) { openSettings(); throw new Error('اكتب الـ PIN الأول'); }
-  const q = new URLSearchParams({pin, client:'et', ...params, t: Date.now()});
+  const q = new URLSearchParams({pin, ...params, t: Date.now()});
   const r = await fetch(url + (url.includes('?')?'&':'?') + q.toString(), {redirect:'follow'});
   const j = await r.json();
   if(!j.ok) throw new Error(j.error || 'حصل خطأ');
