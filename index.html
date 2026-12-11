@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1B33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ET Ads Calc">
+<title>حاسبة ET</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1B33; --card:#12264A; --card2:#183262; --line:#24406f;
+  --txt:#F2F5FA; --muted:#9FB0CC; --green:#10B981; --green2:#0E9F6E;
+  --red:#F43F5E; --amber:#F59E0B;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:18px;margin:0;font-weight:800}
+.sub{font-size:12px;color:var(--muted)}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);width:42px;height:42px;border-radius:12px;font-size:19px;cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--green2),#065F46);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,185,129,.25)}
+.hero.neg{background:linear-gradient(135deg,#BE123C,#7F1D1D);box-shadow:0 8px 24px rgba(244,63,94,.25)}
+.hero .lbl{font-size:13px;opacity:.9}
+.hero .big{font-size:34px;font-weight:800;line-height:1.3;direction:ltr;text-align:right}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
+.barlbl{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.stat .val{font-size:19px;font-weight:700;direction:ltr;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
+label{display:block;font-size:13px;margin:10px 0 6px}
+.inp{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp:focus-within{border-color:var(--green)}
+.inp input{flex:1;background:none;border:0;color:var(--txt);font:700 18px 'Cairo',sans-serif;padding:12px 0;outline:none;direction:ltr;text-align:right;min-width:0}
+.inp span{color:var(--muted);font-size:13px;margin-inline-start:8px}
+.row{display:flex;gap:8px}
+.row .inp{flex:1}
+.btn{border:0;border-radius:14px;padding:14px;font:700 16px 'Cairo',sans-serif;cursor:pointer;width:100%}
+.btn.pri{background:var(--green);color:#04281C}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:0 16px;font-size:15px;white-space:nowrap;flex-shrink:0}
+.row .inp{min-width:0}
+.btn:disabled{opacity:.5}
+.status{text-align:center;font-size:12px;color:var(--muted);margin:10px 0}
+.status.err{color:var(--red)}
+.status.ok{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(120px);background:#fff;color:#0B1B33;padding:10px 18px;border-radius:12px;font-weight:700;transition:transform .25s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:18px;width:min(92vw,460px);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 6px}
+dialog p{font-size:13px;color:var(--muted);margin:0 0 8px}
+.dirty-dot{display:none;width:8px;height:8px;background:var(--amber);border-radius:50%;display:inline-block;margin-inline-start:6px;visibility:hidden}
+.dirty .dirty-dot{visibility:visible}
+.warn{display:none;background:#7F1D1D;border:1px solid var(--red);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:14px}
+.warn.show{display:block}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .amt{font-weight:800;font-size:16px;direction:ltr}
+.tx .meta{font-size:12px;color:var(--muted)}
+.tx .grow{flex:1;min-width:0}
+.tx button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:34px;height:34px;font-size:15px;cursor:pointer;flex-shrink:0}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:8px}
+.more{background:none;border:0;color:var(--green);font:600 13px 'Cairo';width:100%;padding:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>حاسبة ET</h1>
+    <div class="sub" id="lastSync">—</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="iconbtn" id="installBtn" title="تثبيت" style="display:none">📲</button>
+    <button class="iconbtn" id="refreshBtn" title="تحديث من الشيت">🔄</button>
+    <button class="iconbtn" id="settingsBtn" title="الإعدادات">⚙️</button>
+  </div>
+</header>
+
+<div class="warn" id="warn"></div>
+
+<section class="hero" id="hero">
+  <div class="lbl">المتبقي من الإعلانات</div>
+  <div class="big" id="remaining">0</div>
+  <div class="bar"><i id="barFill" style="width:0"></i></div>
+  <div class="barlbl"><span id="spentPct">اتصرف 0%</span><span id="ofBudget">من 0</span></div>
+</section>
+
+<div class="grid">
+  <div class="stat"><div class="lbl">الإنفاق الإعلاني</div><div class="val" id="adBudget">0</div></div>
+  <div class="stat"><div class="lbl">أتعابي</div><div class="val" id="myFee">0</div></div>
+</div>
+
+<section class="card">
+  <h2>➕ اتحولّك مبلغ جديد؟</h2>
+  <div class="row">
+    <div class="inp"><input id="addTransfer" type="text" inputmode="decimal" placeholder="المبلغ الجديد"><span>ج.م</span></div>
+    <button class="btn pri sm" id="addTransferBtn">+ ضيف</button>
+  </div>
+  <div class="inp" style="margin-top:8px"><input id="addNote" type="text" placeholder="ملاحظة (اختياري) — مثلاً تحويل إنستاباي" style="font-size:14px;font-weight:400;direction:rtl;text-align:right"></div>
+  <div class="sub" id="addPreview" style="margin-top:8px;min-height:18px"></div>
+</section>
+
+<section class="card">
+  <h2>المصروف من الإعلانات <span class="sub">(بيتسحب من Meta أوتوماتيك)</span></h2>
+  <div class="stat" style="margin-bottom:10px"><div class="val" id="spentVal">0</div></div>
+  <button class="btn sec" id="metaBtn">⚡ اسحب المصروف من Meta دلوقتي</button>
+</section>
+
+<section class="card">
+  <h2>📜 سجل التحويلات</h2>
+  <div id="txList"><div class="empty">لسه مفيش تحويلات متسجلة</div></div>
+  <button class="more" id="txMore" style="display:none">عرض الكل</button>
+</section>
+
+<section class="card">
+  <h2>🔔 نبّهني لما المتبقي يقل عن</h2>
+  <div class="row">
+    <div class="inp"><input id="alertTh" type="text" inputmode="decimal" placeholder="مثلاً 5000"><span>ج.م</span></div>
+    <button class="btn pri sm" id="alertBtn">حفظ</button>
+  </div>
+  <div class="sub" id="alertInfo" style="margin-top:8px"></div>
+</section>
+
+<section class="card" id="editCard">
+  <h2>الأرقام <span class="dirty-dot"></span></h2>
+  <label for="transferred">إجمالي المبلغ المحول</label>
+  <div class="inp"><input id="transferred" type="text" inputmode="decimal"><span>ج.م</span></div>
+  <label for="feeRate">نسبة الأتعاب</label>
+  <div class="inp"><input id="feeRate" type="text" inputmode="decimal"><span>%</span></div>
+  <div style="height:14px"></div>
+  <button class="btn pri" id="saveBtn">💾 حفظ في الشيت</button>
+</section>
+
+<div class="status" id="status"></div>
+<div class="toast" id="toast"></div>
+
+<dialog id="settings">
+  <h3>🔒 الـ PIN</h3>
+  <p>أول مرة: اختار أي رقم سري — هيتحفظ في الشيت وبعد كده محدش يقدر يفتح الأرقام من غيره. لو غيّرت الموبايل اكتب نفس الرقم.</p>
+  <details style="font-size:12px;color:var(--muted)"><summary>رابط الشيت (متقدم)</summary>
+  <div class="inp"><input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;font-weight:400"></div></details>
+  <label for="pin">PIN</label>
+  <div class="inp"><input id="pin" type="password" inputmode="numeric"></div>
+  <div style="height:14px"></div>
+  <div class="row">
+    <button class="btn pri" id="saveSettings">حفظ وتجربة</button>
+    <button class="btn sec" id="closeSettings">إلغاء</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const fmt = n => (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = s => { const v = parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.')); return isNaN(v)?0:v; };
+
+let state = LS.get('etAdsCalc.data', {transferred:0, feeRate:0.2, spent:0});
+let dirty = false;
+let extra = LS.get('etAdsCalc.extra', {transfers:[], alertThreshold:0, alertEmail:''});
+let showAll = false;
+
+function compute(s){
+  const adBudget = s.transferred / (1 + s.feeRate);
+  const myFee = adBudget * s.feeRate;
+  const remaining = adBudget - s.spent;
+  return {adBudget, myFee, remaining};
+}
+
+function fillInputs(){
+  $('transferred').value = fmt(state.transferred);
+  $('feeRate').value = +(state.feeRate*100).toFixed(2);
+}
+
+function render(){
+  const c = compute(state);
+  $('remaining').textContent = fmt(c.remaining) + ' EGP';
+  $('adBudget').textContent = fmt(c.adBudget);
+  $('myFee').textContent = fmt(c.myFee);
+  $('spentVal').textContent = fmt(state.spent);
+  const pct = c.adBudget>0 ? Math.min(100, Math.max(0, state.spent/c.adBudget*100)) : 0;
+  $('barFill').style.width = pct + '%';
+  $('spentPct').textContent = 'اتصرف ' + pct.toFixed(1) + '%';
+  $('ofBudget').textContent = 'من ' + fmt(c.adBudget);
+  $('hero').classList.toggle('neg', c.remaining < 0);
+  $('editCard').classList.toggle('dirty', dirty);
+  renderExtra(c);
+  const t = LS.get('etAdsCalc.syncedAt', null);
+  $('lastSync').textContent = t ? 'آخر مزامنة: ' + new Date(t).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}) : 'لسه متزامنش مع الشيت';
+}
+
+function readInputs(){
+  state = {
+    transferred: num($('transferred').value),
+    feeRate: num($('feeRate').value)/100,
+    spent: state.spent
+  };
+}
+
+['transferred','feeRate'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{ readInputs(); dirty = true; render(); });
+  $(id).addEventListener('focus', e=>{ e.target.value = String(num(e.target.value)); e.target.select(); });
+  $(id).addEventListener('blur', ()=>{ fillInputs(); });
+});
+
+function status(msg, cls=''){ const s=$('status'); s.textContent = msg; s.className = 'status ' + cls; }
+function toast(msg){ const t=$('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
+
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbwVpvFWybQMM6B1XRx9wwRIta53bpw9enFpTF1I1S0q0cw2qWIhDOajg_CkFthcL5Ri/exec';
+function cfg(){ return { url: LS.get('etAdsCalc.url','') || DEFAULT_URL, pin: LS.get('etAdsCalc.pin','') || LS.get('adsCalc.pin','') }; }
+
+async function api(params){
+  const {url, pin} = cfg();
+  if(!pin) { openSettings(); throw new Error('اكتب الـ PIN الأول'); }
+  const q = new URLSearchParams({pin, client:'et', ...params, t: Date.now()});
+  const r = await fetch(url + (url.includes('?')?'&':'?') + q.toString(), {redirect:'follow'});
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || 'حصل خطأ');
+  return j.data;
+}
+
+function applyRemote(d){
+  state = {transferred:d.transferred, feeRate:d.feeRate, spent:d.spent};
+  LS.set('etAdsCalc.data', state);
+  if(d.transfers){ extra = {transfers:d.transfers, alertThreshold:d.alertThreshold||0, alertEmail:d.alertEmail||''}; LS.set('etAdsCalc.extra', extra); }
+  LS.set('etAdsCalc.syncedAt', d.updatedAt || new Date().toISOString());
+  dirty = false;
+  fillInputs(); render();
+}
+
+async function pull(){
+  if(!cfg().pin){ render(); openSettings(); return; }
+  status('بيحمّل من الشيت...');
+  $('refreshBtn').disabled = true;
+  try{ applyRemote(await api({})); status('متزامن مع الشيت ✓','ok'); }
+  catch(e){ status((navigator.onLine?'':'مفيش نت — ') + e.message, 'err'); }
+  finally{ $('refreshBtn').disabled = false; }
+}
+
+async function push(){
+  readInputs();
+  LS.set('etAdsCalc.data', state);
+  $('saveBtn').disabled = true; status('بيحفظ في الشيت...');
+  try{
+    const d = await api({action:'set', transferred:state.transferred, feeRate:state.feeRate});
+    applyRemote(d); status('اتحفظ في الشيت ✓','ok'); toast('اتحفظ ✓');
+  }catch(e){ status('متحفظش: ' + e.message, 'err'); }
+  finally{ $('saveBtn').disabled = false; }
+}
+
+$('saveBtn').onclick = push;
+$('refreshBtn').onclick = pull;
+function previewAdd(){
+  const v = num($('addTransfer').value);
+  if(!v){ $('addPreview').textContent=''; return; }
+  const ad = v/(1+state.feeRate);
+  $('addPreview').textContent = 'هيتزود: ' + fmt(ad) + ' إعلانات + ' + fmt(v-ad) + ' أتعاب — الإجمالي هيبقى ' + fmt(state.transferred+v);
+}
+$('addTransfer').addEventListener('input', previewAdd);
+$('addTransfer').addEventListener('keydown', e=>{ if(e.key==='Enter') $('addTransferBtn').click(); });
+$('addTransferBtn').onclick = async ()=>{
+  const v = num($('addTransfer').value);
+  if(!v){ toast('اكتب المبلغ'); return; }
+  $('addTransferBtn').disabled = true; status('بيضيف المبلغ...');
+  try{
+    applyRemote(await api({action:'addTransfer', amount:v, note:$('addNote').value.trim()}));
+    $('addTransfer').value=''; $('addNote').value=''; previewAdd();
+    status('اتضاف ' + fmt(v) + ' — الإجمالي ' + fmt(state.transferred) + ' ✓','ok'); toast('اتضاف ✓');
+  }catch(e){ status('متضافش: ' + e.message, 'err'); }
+  finally{ $('addTransferBtn').disabled = false; }
+};
+
+function esc(t){ return String(t).replace(/[&<>"]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+function renderExtra(c){
+  const list = extra.transfers || [];
+  const shown = showAll ? list : list.slice(0,5);
+  $('txList').innerHTML = shown.length ? shown.map(t=>`<div class="tx">
+      <div class="grow"><div class="amt">+${fmt(t.amount)}</div>
+      <div class="meta">${new Date(t.date).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})} · إعلانات ${fmt(t.ad)} · أتعاب ${fmt(t.fee)}${t.note?' · '+esc(t.note):''}</div></div>
+      <button data-id="${esc(t.id)}" data-amt="${t.amount}" title="امسح">✕</button></div>`).join('')
+    : '<div class="empty">لسه مفيش تحويلات متسجلة — أي مبلغ تضيفه من فوق هيظهر هنا</div>';
+  $('txMore').style.display = list.length>5 ? '' : 'none';
+  $('txMore').textContent = showAll ? 'عرض أقل' : 'عرض الكل (' + list.length + ')';
+  const th = extra.alertThreshold||0;
+  if(document.activeElement !== $('alertTh')) $('alertTh').value = th ? fmt(th) : '';
+  $('alertInfo').textContent = th ? 'هيوصلك إيميل على ' + (extra.alertEmail||'إيميلك') + ' أول ما المتبقي يقل عن ' + fmt(th) : 'لسه متحددش حد للتنبيه';
+  const low = th && c.remaining < th;
+  $('warn').classList.toggle('show', !!low);
+  if(low) $('warn').textContent = '⚠️ المتبقي ' + fmt(c.remaining) + ' أقل من الحد (' + fmt(th) + ') — اطلب تحويل جديد';
+}
+$('txMore').onclick = ()=>{ showAll=!showAll; render(); };
+$('txList').addEventListener('click', async e=>{
+  const btn = e.target.closest('button[data-id]'); if(!btn) return;
+  if(!confirm('تمسح التحويل ده (' + fmt(btn.dataset.amt) + ')؟ هيتطرح من الإجمالي.')) return;
+  btn.disabled = true; status('بيمسح...');
+  try{ applyRemote(await api({action:'deleteTransfer', id:btn.dataset.id})); status('اتمسح ✓','ok'); toast('اتمسح'); }
+  catch(err){ status('متمسحش: ' + err.message,'err'); btn.disabled=false; }
+});
+$('alertBtn').onclick = async ()=>{
+  const t = num($('alertTh').value);
+  $('alertBtn').disabled = true;
+  try{ applyRemote(await api({action:'setAlert', threshold:t})); status(t?'التنبيه اتظبط ✓':'التنبيه اتلغى','ok'); toast('اتحفظ ✓'); }
+  catch(err){ status('متحفظش: ' + err.message,'err'); }
+  finally{ $('alertBtn').disabled = false; }
+};
+$('alertTh').addEventListener('focus', e=>{ e.target.value = num(e.target.value)||''; });
+
+$('metaBtn').onclick = async ()=>{
+  $('metaBtn').disabled = true; status('بيسحب المصروف من Meta...');
+  try{ applyRemote(await api({action:'meta'})); status('المصروف اتحدث من Meta ✓','ok'); toast('اتحدث ✓'); }
+  catch(e){ status('متحدثش: ' + e.message, 'err'); }
+  finally{ $('metaBtn').disabled = false; }
+};
+
+function openSettings(){ const c = cfg(); $('apiUrl').value = c.url; $('pin').value = c.pin; $('settings').showModal(); }
+$('settingsBtn').onclick = openSettings;
+$('closeSettings').onclick = ()=> $('settings').close();
+$('saveSettings').onclick = ()=>{
+  LS.set('etAdsCalc.url', $('apiUrl').value.trim()===DEFAULT_URL?'':$('apiUrl').value.trim());
+  LS.set('etAdsCalc.pin', $('pin').value.trim());
+  $('settings').close(); pull();
+};
+
+window.addEventListener('focus', ()=>{ if(!dirty) pull(); });
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; $('installBtn').style.display=''; });
+window.addEventListener('appinstalled', ()=>{ $('installBtn').style.display='none'; toast('اتثبت ✓'); });
+$('installBtn').onclick = async ()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; $('installBtn').style.display='none'; };
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+
+fillInputs(); render(); pull();
+</script>
+</body>
+</html>
