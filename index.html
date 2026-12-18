@@ -73,6 +73,7 @@ dialog p{font-size:13px;color:var(--muted);margin:0 0 8px}
 .tx button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:34px;height:34px;font-size:15px;cursor:pointer;flex-shrink:0}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:8px}
 .more{background:none;border:0;color:var(--green);font:600 13px 'Cairo';width:100%;padding:8px;cursor:pointer}
+body.viewer #editCard,body.viewer .card:has(#addTransfer),body.viewer .card:has(#alertTh),body.viewer #txList button[data-id]{display:none!important}
 </style>
 </head>
 <body>
@@ -233,8 +234,14 @@ async function api(params){
   return j.data;
 }
 
+function applyRole(r){
+  LS.set('etAdsCalc.role', r);
+  document.body.classList.toggle('viewer', r==='viewer');
+  const f=document.querySelector('#myFee'); if(f) f.previousElementSibling.textContent = r==='viewer' ? 'الأتعاب' : 'أتعابي';
+}
 function applyRemote(d){
   state = {transferred:d.transferred, feeRate:d.feeRate, spent:d.spent};
+  applyRole(d.role || 'owner');
   LS.set('etAdsCalc.data', state);
   if(d.transfers){ extra = {transfers:d.transfers, alertThreshold:d.alertThreshold||0, alertEmail:d.alertEmail||''}; LS.set('etAdsCalc.extra', extra); }
   LS.set('etAdsCalc.syncedAt', d.updatedAt || new Date().toISOString());
@@ -342,6 +349,7 @@ window.addEventListener('appinstalled', ()=>{ $('installBtn').style.display='non
 $('installBtn').onclick = async ()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; $('installBtn').style.display='none'; };
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 
+applyRole(LS.get('etAdsCalc.role','owner'));
 fillInputs(); render(); pull();
 </script>
 </body>
